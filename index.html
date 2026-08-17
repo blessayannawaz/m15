@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Goldzilla Cloud Backtesting Journal</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800&family=Rajdhani:wght@500;600;700&display=swap');
+:root{--bg:#06080d;--panel:#0d121b;--p2:#121925;--line:#263248;--text:#f5f7fb;--muted:#7f8da5;--cyan:#31d7ff;--gold:#ffcc66;--green:#31e981;--red:#ff5b6e}
+*{box-sizing:border-box} body{margin:0;background:radial-gradient(circle at 15% 10%,rgba(49,215,255,.08),transparent 28%),radial-gradient(circle at 85% 5%,rgba(123,92,255,.10),transparent 25%),linear-gradient(180deg,#05070b,#080c13);color:var(--text);font-family:Rajdhani,Segoe UI,Arial,sans-serif}
+.app{max-width:1500px;margin:auto;padding:20px}.top{display:flex;justify-content:space-between;align-items:center;gap:15px;background:linear-gradient(180deg,#101621,#080c12);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+h1{font-family:Orbitron;margin:0;font-size:24px}h1 span{color:var(--cyan)}.sub{color:var(--muted);margin-top:5px}.online{font-family:Orbitron;font-size:10px;border:1px solid #25657c;background:#071820;color:#b7f5ff;padding:8px 11px;border-radius:999px}
+.nav{display:flex;gap:8px;margin:16px 0}.nav button,.btn{cursor:pointer;border:1px solid #2d3b52;border-radius:10px;padding:10px 14px;background:#151d28;color:#eaf2ff;font-weight:800}.nav button{font-family:Orbitron;font-size:10px}.nav button.active,.primary{border-color:#25718a;background:#123846;color:#c7f7ff}.danger{border-color:#71313d;background:#3a171d;color:#ffcbd2}.success{border-color:#267046;background:#143c29;color:#b7ffd2}
+.page{display:none}.page.active{display:block}.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}.card,.panel{background:linear-gradient(145deg,#101722,#0a0f17);border:1px solid var(--line);border-radius:15px}.card{padding:15px}.card .k{font-family:Orbitron;font-size:9px;color:var(--muted)}.card .v{font-family:Orbitron;font-size:23px;margin-top:8px}.panel{padding:17px}.hero{margin-top:15px;padding:30px;min-height:230px;display:flex;flex-direction:column;justify-content:center}.hero b{font-family:Orbitron;color:var(--cyan);font-size:11px}.hero h2{font-family:Orbitron;font-size:29px;margin:10px 0}.hero p{color:#91a0b4;font-size:15px}
+.grid{display:grid;grid-template-columns:410px 1fr;gap:16px}h3{font-family:Orbitron;font-size:14px;margin:0 0 14px}label{display:block;color:#9da9b9;font-size:12px;margin:11px 0 6px}input,select,textarea{width:100%;background:#080d14;color:#fff;border:1px solid #2a3549;border-radius:10px;padding:11px;outline:none;font:inherit}textarea{min-height:95px}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.upload{border:1px dashed #35516f;background:#091019;border-radius:12px;padding:12px;color:#91a4b9;font-size:12px}.preview{display:none;margin-top:10px}.preview img{max-width:100%;max-height:180px;border-radius:8px;border:1px solid #30405a}
+.bar{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.group{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.small{width:auto;min-width:130px}.tablewrap{overflow:auto;border:1px solid #222d3f;border-radius:12px;max-height:650px}table{width:100%;border-collapse:collapse;min-width:1000px}th,td{padding:10px;border-bottom:1px solid #202a39;text-align:left;font-size:12px}th{position:sticky;top:0;background:#101722;color:#8391a5;font-family:Orbitron;font-size:9px}.win{color:var(--green);font-weight:800}.loss{color:var(--red);font-weight:800}.be{color:var(--gold);font-weight:800}.thumb{width:90px;height:52px;object-fit:cover;border-radius:7px;border:1px solid #30405a;cursor:pointer}.empty{text-align:center;color:#6e7a8d;padding:30px}
+.loading{position:fixed;inset:0;background:#05070be8;display:none;z-index:200;align-items:center;justify-content:center;font-family:Orbitron;color:#b9efff}.loading.show{display:flex}.modal{display:none;position:fixed;inset:0;background:#000d;z-index:100;align-items:center;justify-content:center;padding:18px}.modal.show{display:flex}.modalbox{width:min(1250px,97vw);background:#0b1017;border:1px solid #33445f;border-radius:14px;padding:12px}.modalhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px}.modal img{display:block;max-width:100%;max-height:80vh;margin:auto;border-radius:8px}
+.note{color:#77869a;font-size:11px;margin-top:8px}
+@media(max-width:950px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="loading" id="loading">SYNCING WITH CLOUD...</div>
+<div class="app">
+ <div class="top"><div><h1><span>GOLDZILLA</span> BACKTEST JOURNAL</h1><div class="sub">Netlify Cloud Storage • screenshots persist online</div></div><div class="online">CLOUD MODE</div></div>
+ <div class="nav"><button class="active" data-page="dashboard">DASHBOARD</button><button data-page="add">ADD TRADE</button><button data-page="history">HISTORY</button></div>
+
+ <section class="page active" id="dashboard">
+  <div class="stats">
+   <div class="card"><div class="k">TOTAL TRADES</div><div class="v" id="stTotal">0</div></div>
+   <div class="card"><div class="k">WINS</div><div class="v" id="stWins">0</div></div>
+   <div class="card"><div class="k">LOSSES</div><div class="v" id="stLosses">0</div></div>
+   <div class="card"><div class="k">WIN RATE</div><div class="v" id="stWR">0%</div></div>
+   <div class="card"><div class="k">NET R</div><div class="v" id="stR">0R</div></div>
+   <div class="card"><div class="k">NET PIPS</div><div class="v" id="stPips">0</div></div>
+  </div>
+  <div class="panel hero"><b>CLOUD BACKTEST COMMAND CENTER</b><h2>Your trades and screenshots now live online.</h2><p>Save from one browser, refresh the website, and your trade history is fetched again from Netlify storage. Screenshot files are no longer dependent on browser IndexedDB.</p></div>
+ </section>
+
+ <section class="page" id="add">
+  <div class="grid">
+   <div class="panel">
+    <h3>ADD / EDIT TRADE</h3>
+    <input type="hidden" id="editId">
+    <label>Date</label><input type="date" id="date">
+    <label>Session</label><select id="session"><option>Asia</option><option selected>London</option><option>New York</option></select>
+    <div class="row"><div><label>Result</label><select id="result"><option>WIN</option><option>LOSS</option><option>BE</option></select></div><div><label>Target RR</label><select id="rr"><option>1</option><option>1.5</option><option selected>2</option><option>2.5</option><option>3</option><option>4</option><option>5</option></select></div></div>
+    <label>Pips (+ / -)</label><input type="number" id="pips" value="0">
+    <label>Screenshot</label>
+    <div class="upload" id="pasteZone" tabindex="0"><input type="file" id="shot" accept="image/*"><div id="pasteText" style="margin-top:7px">Or copy chart and press <b style="color:#31d7ff">CTRL + V</b></div><div class="preview" id="previewWrap"><img id="preview"></div></div>
+    <div class="note">Large screenshots are compressed before upload to improve reliability.</div>
+    <label>Notes</label><textarea id="notes" placeholder="Setup notes, mistake, observation..."></textarea>
+    <div class="group" style="margin-top:14px"><button class="btn primary" id="saveBtn">SAVE TO CLOUD</button><button class="btn" id="clearBtn">CLEAR</button></div>
+   </div>
+   <div class="panel"><h3>LATEST TRADES</h3><div class="tablewrap"><table><thead><tr><th>#</th><th>Date</th><th>Session</th><th>Result</th><th>R</th><th>Pips</th><th>Screenshot</th></tr></thead><tbody id="latest"></tbody></table><div class="empty" id="latestEmpty">No trades saved.</div></div></div>
+  </div>
+ </section>
+
+ <section class="page" id="history">
+  <div class="panel">
+   <div class="bar"><div class="group"><h3 style="margin:0 8px 0 0">TRADE HISTORY</h3><select class="small" id="fs"><option value="">All Sessions</option><option>Asia</option><option>London</option><option>New York</option></select><select class="small" id="fr"><option value="">All Results</option><option>WIN</option><option>LOSS</option><option>BE</option></select><input class="small" type="date" id="fd"></div><button class="btn" id="refreshBtn">REFRESH CLOUD</button></div>
+   <div class="tablewrap"><table><thead><tr><th>#</th><th>Date</th><th>Session</th><th>Result</th><th>R</th><th>Pips</th><th>Screenshot</th><th>Notes</th><th>Actions</th></tr></thead><tbody id="hist"></tbody></table><div class="empty" id="histEmpty">No history found.</div></div>
+  </div>
+ </section>
+</div>
+
+<div class="modal" id="modal"><div class="modalbox"><div class="modalhead"><b id="modalTitle">Screenshot</b><div class="group"><button class="btn danger" id="modalDelete">DELETE TRADE</button><button class="btn" id="modalClose">CLOSE</button></div></div><img id="modalImg"></div></div>
+
+<script>
+const $=id=>document.getElementById(id); let trades=[]; let imageFile=null; let modalId=null;
+const api='/api/trades';
+const showLoad=v=>$('loading').classList.toggle('show',v);
+const today=()=>new Date().toISOString().slice(0,10);
+</script>
+<script>
+// tiny helper separate because JS does not support Python-like :g
+function rText(t){ const r=Number(t.rr||2); return t.result==='WIN'?`+${Number.isInteger(r)?r:r.toFixed(1)}R`:t.result==='LOSS'?'-1R':'0R'; }
+function switchPage(id){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));$(id).classList.add('active');document.querySelector(`.nav button[data-page="${id}"]`).classList.add('active')}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>switchPage(b.dataset.page));
+function clearForm(){ $('editId').value='';$('date').value=today();$('session').value='London';$('result').value='WIN';$('rr').value='2';$('pips').value='0';$('notes').value='';$('shot').value='';imageFile=null;$('previewWrap').style.display='none';$('preview').src='';$('pasteText').innerHTML='Or copy chart and press <b style="color:#31d7ff">CTRL + V</b>';$('saveBtn').textContent='SAVE TO CLOUD';}
+async function compressImage(file){
+ const bmp=await createImageBitmap(file), maxW=2200, scale=Math.min(1,maxW/bmp.width), w=Math.round(bmp.width*scale),h=Math.round(bmp.height*scale);
+ const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d');ctx.drawImage(bmp,0,0,w,h);bmp.close();
+ let blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.86));
+ if(!blob) throw new Error('Image compression failed');
+ if(blob.size>4.5*1024*1024) blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.70));
+ return new File([blob],'screenshot.jpg',{type:'image/jpeg'});
+}
+function previewFile(f){imageFile=f;$('preview').src=URL.createObjectURL(f);$('previewWrap').style.display='block';$('pasteText').innerHTML='<b style="color:#31e981">Image ready ✓</b>'}
+$('shot').onchange=()=>{$('shot').files[0]&&previewFile($('shot').files[0])};
+document.addEventListener('paste',e=>{if(!$('add').classList.contains('active'))return;const it=[...(e.clipboardData?.items||[])].find(x=>x.type.startsWith('image/'));if(!it)return;e.preventDefault();const f=it.getAsFile();if(f)previewFile(f)});
+async function fetchTrades(){showLoad(true);try{const r=await fetch(api,{cache:'no-store'});if(!r.ok)throw new Error(await r.text());trades=await r.json();render()}catch(e){alert('Cloud data load failed:\\n'+e.message)}finally{showLoad(false)}}
+function render(){
+ trades.sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.createdAt||'').localeCompare(a.createdAt||''));
+ const wins=trades.filter(t=>t.result==='WIN').length,loss=trades.filter(t=>t.result==='LOSS').length,pips=trades.reduce((s,t)=>s+Number(t.pips||0),0),nr=trades.reduce((s,t)=>s+(t.result==='WIN'?Number(t.rr||2):t.result==='LOSS'?-1:0),0);
+ $('stTotal').textContent=trades.length;$('stWins').textContent=wins;$('stLosses').textContent=loss;$('stWR').textContent=trades.length?(wins/trades.length*100).toFixed(1)+'%':'0%';$('stR').textContent=(nr>0?'+':'')+nr.toFixed(1)+'R';$('stPips').textContent=(pips>0?'+':'')+pips;
+ $('latest').innerHTML='';trades.slice(0,8).forEach((t,i)=>{const tr=document.createElement('tr');tr.innerHTML=`<td>${i+1}</td><td>${t.date}</td><td>${t.session}</td><td class="${t.result==='WIN'?'win':t.result==='LOSS'?'loss':'be'}">${t.result}</td><td>${rText(t)}</td><td>${Number(t.pips)>0?'+':''}${t.pips}</td><td>${t.hasImage?`<img class="thumb" data-v="${t.id}" src="${api}/${encodeURIComponent(t.id)}/image">`:'—'}</td>`;$('latest').appendChild(tr)});$('latestEmpty').style.display=trades.length?'none':'block';
+ const fs=$('fs').value,fr=$('fr').value,fd=$('fd').value, shown=trades.filter(t=>(!fs||t.session===fs)&&(!fr||t.result===fr)&&(!fd||t.date===fd));
+ $('hist').innerHTML='';shown.forEach((t,i)=>{const n=(t.notes||'').replace(/</g,'&lt;').replace(/>/g,'&gt;');const tr=document.createElement('tr');tr.innerHTML=`<td>${i+1}</td><td>${t.date}</td><td>${t.session}</td><td class="${t.result==='WIN'?'win':t.result==='LOSS'?'loss':'be'}">${t.result}</td><td>${rText(t)}</td><td>${Number(t.pips)>0?'+':''}${t.pips}</td><td>${t.hasImage?`<img class="thumb" data-v="${t.id}" src="${api}/${encodeURIComponent(t.id)}/image">`:'—'}</td><td style="max-width:300px;white-space:normal">${n}</td><td><button class="btn" data-e="${t.id}">EDIT</button> <button class="btn danger" data-d="${t.id}">DELETE</button></td>`;$('hist').appendChild(tr)});$('histEmpty').style.display=shown.length?'none':'block';
+ document.querySelectorAll('[data-v]').forEach(x=>x.onclick=()=>viewTrade(x.dataset.v));document.querySelectorAll('[data-e]').forEach(x=>x.onclick=()=>editTrade(x.dataset.e));document.querySelectorAll('[data-d]').forEach(x=>x.onclick=()=>deleteTrade(x.dataset.d));
+}
+async function saveTrade(){
+ const id=$('editId').value, f=imageFile?await compressImage(imageFile):null, fd=new FormData();
+ fd.append('date',$('date').value);fd.append('session',$('session').value);fd.append('result',$('result').value);fd.append('rr',$('rr').value);fd.append('pips',$('pips').value);fd.append('notes',$('notes').value);if(f)fd.append('image',f,'screenshot.jpg');
+ showLoad(true);try{const r=await fetch(id?`${api}/${encodeURIComponent(id)}`:api,{method:id?'PUT':'POST',body:fd});if(!r.ok)throw new Error(await r.text());clearForm();await fetchTrades();switchPage('history')}catch(e){alert('Cloud save failed:\\n'+e.message)}finally{showLoad(false)}
+}
+function editTrade(id){const t=trades.find(x=>x.id===id);if(!t)return;$('editId').value=t.id;$('date').value=t.date;$('session').value=t.session;$('result').value=t.result;$('rr').value=String(t.rr||2);$('pips').value=t.pips;$('notes').value=t.notes||'';imageFile=null;$('shot').value='';$('previewWrap').style.display='none';$('saveBtn').textContent='UPDATE CLOUD TRADE';switchPage('add')}
+function viewTrade(id){const t=trades.find(x=>x.id===id);if(!t||!t.hasImage)return;modalId=id;$('modalTitle').textContent=`${t.date} • ${t.session} • ${t.result} • ${rText(t)}`;$('modalImg').src=`${api}/${encodeURIComponent(id)}/image?x=${Date.now()}`;$('modal').classList.add('show')}
+async function deleteTrade(id){if(!confirm('Delete complete trade and screenshot from cloud?'))return;showLoad(true);try{const r=await fetch(`${api}/${encodeURIComponent(id)}`,{method:'DELETE'});if(!r.ok)throw new Error(await r.text());if(modalId===id)closeModal();await fetchTrades()}catch(e){alert('Delete failed:\\n'+e.message)}finally{showLoad(false)}}
+function closeModal(){$('modal').classList.remove('show');$('modalImg').src='';modalId=null}
+$('saveBtn').onclick=saveTrade;$('clearBtn').onclick=clearForm;$('refreshBtn').onclick=fetchTrades;$('fs').onchange=render;$('fr').onchange=render;$('fd').onchange=render;$('modalClose').onclick=closeModal;$('modalDelete').onclick=()=>modalId&&deleteTrade(modalId);$('modal').onclick=e=>{if(e.target===$('modal'))closeModal()};
+clearForm();fetchTrades();
+</script>
+</body></html>
